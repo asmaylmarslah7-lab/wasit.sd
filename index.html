@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وسيط - ضامن 24 ساعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Tajawal',sans-serif;box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#fff;padding:15px}
+.container{max-width:500px;margin:0 auto}
+.logo{font-size:30px;font-weight:900;color:#00ff88;text-align:center;margin:20px 0}
+.logo span{font-size:11px;color:#888;display:block;margin-top:4px}
+.card{background:#151515;border:1px solid #222;border-radius:16px;padding:18px;margin:14px 0}
+.card h3{color:#00ff88;margin-bottom:12px;font-size:16px}
+.input{width:100%;background:#0f0f0f;border:1px solid #333;border-radius:10px;padding:13px;color:#fff;margin:6px 0;font-size:14px}
+.input:focus{border-color:#00ff88;outline:none}
+.btn{width:100%;background:#00ff88;color:#000;border:none;border-radius:12px;padding:15px;font-weight:900;font-size:15px;cursor:pointer;margin-top:10px}
+.btn:disabled{background:#333;color:#666;cursor:not-allowed}
+.btn2{width:100%;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px;padding:11px;margin-top:7px;cursor:pointer;font-size:13px}
+.btn2:disabled{opacity:.4;cursor:not-allowed}
+.btn2.danger{background:#ff4444;border:none}
+.deal-id{font-family:monospace;color:#00ff88;word-break:break-all;font-size:11px;background:#0f0f0f;padding:10px;border-radius:8px;margin-top:6px;border:1px dashed #333;direction:ltr;text-align:left}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #1a1a1a}
+.row b{color:#fff;text-align:left}
+.row b.green{color:#00ff88}
+.timer{color:#00ff88;font-weight:900;font-size:22px;text-align:center;margin:10px 0;background:#0f0f0f;padding:8px;border-radius:8px;direction:ltr}
+.timer.red{color:#ff4444}
+.status{display:flex;gap:4px;margin:12px 0}
+.status div{flex:1;height:6px;background:#222;border-radius:3px;transition:.3s}
+.status div.active{background:#00ff88}
+.small{font-size:11px;color:#777;line-height:1.7}
+.checklist{background:#0f0f0f;border:1px solid #222;border-radius:10px;padding:12px;margin:10px 0}
+.check-item{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:12px;cursor:pointer}
+.check-item input{width:18px;height:18px;accent-color:#00ff88}
+.alert{background:#1a0f00;border:1px solid #ff8800;color:#ffaa44;padding:10px;border-radius:8px;font-size:11px;margin:8px 0;line-height:1.7}
+.alert.red{background:#1a0000;border-color:#ff4444;color:#ff8888}
+.done{background:#001a0f;border:1px solid #00ff88;border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">وسيط 🛡️<span>ضامن - عمولة ثابتة - ضمان 24 ساعة</span></div>
+
+<!-- 1. إنشاء -->
+<div id="pageCreate" class="card">
+  <h3>1️⃣ إنشاء عملية ضمان</h3>
+  <input class="input" id="amount" type="number" min="1" inputmode="numeric" placeholder="المبلغ للبائع - مثال: 25000">
+  <input class="input" id="seller" type="tel" inputmode="tel" placeholder="واتساب البائع (مع رمز الدولة)">
+  <input class="input" id="buyer" type="tel" inputmode="tel" placeholder="واتساب المشتري (مع رمز الدولة)">
+  <input class="input" id="desc" maxlength="120" placeholder="وصف الحساب - مثال: فري فاير لفل 70">
+  <input class="input" id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="رمز الأدمن السري (4 أرقام على الأقل)">
+  <div class="row"><span>مبلغ البائع</span><b id="sAmount">0 جنيه</b></div>
+  <div class="row"><span>عمولة الوسيط الثابتة</span><b id="sComm"></b></div>
+  <div class="row"><span>المشتري يدفع كامل</span><b class="green" id="sTotal">0 جنيه</b></div>
+  <button class="btn" id="createBtn">إنشاء رابط الضمان 🔒</button>
+  <div class="alert">⚠️ المبلغ يبقى عند الوسيط 24 ساعة بعد التسليم قبل تحويله للبائع</div>
+</div>
+
+<!-- 2. الرابط -->
+<div id="pageLink" class="card hidden">
+  <h3>✅ تم إنشاء عملية الضمان</h3>
+  <p class="small">رابط العملية (انسخه وأرسله للطرفين):</p>
+  <div class="deal-id" id="dealLink"></div>
+  <div class="deal-id" id="dealCode" style="color:#888"></div>
+  <div style="margin-top:10px">
+    <div class="row"><span>للبائع</span><b id="fAmount"></b></div>
+    <div class="row"><span>عمولتك</span><b id="fComm"></b></div>
+    <div class="row"><span>يدفع المشتري</span><b class="green" id="fTotal"></b></div>
+    <div class="row"><span>وقت الإنشاء</span><b id="fTime" style="font-size:11px"></b></div>
+  </div>
+  <button class="btn2" id="copyBtn">📋 نسخ الرابط</button>
+  <button class="btn2" id="waSeller">💬 إرسال للبائع</button>
+  <button class="btn2" id="waBuyer">💬 إرسال للمشتري</button>
+  <button class="btn" id="openRoomBtn">🔓 فتح الغرفة</button>
+</div>
+
+<!-- 3. الغرفة -->
+<div id="pageRoom" class="card hidden">
+  <h3>🔐 غرفة التسليم</h3>
+  <div class="status"><div id="bar1" class="active"></div><div id="bar2"></div><div id="bar3"></div><div id="bar4"></div></div>
+  <div class="row"><span>الوصف</span><b id="rDesc"></b></div>
+
+  <!-- بانتظار الدفع -->
+  <div id="roomLocked" class="hidden">
+    <h4>🔒 الغرفة مقفولة</h4>
+    <p class="small">بانتظار تأكيد الدفع من الوسيط</p>
+    <div class="row"><span>المطلوب تحويله</span><b class="green" id="rTotal"></b></div>
+    <div class="row"><span>رقم بنكك</span><b id="bankInfo"></b></div>
+    <div class="alert">المشتري: حوّل المبلغ كاملاً وأرسل صورة الإشعار للوسيط.</div>
+    <input class="input" type="file" id="proof" accept="image/*">
+    <input class="input" type="password" id="pinConfirm" inputmode="numeric" placeholder="رمز الأدمن">
+    <button class="btn" id="confirmPayBtn">✅ تأكيد استلام الدفع (للأدمن)</button>
+    <p class="small">لا تؤكد إلا بعد التأكد من وصول المبلغ فعلياً في حسابك البنكي.</p>
+  </div>
+
+  <!-- التسليم -->
+  <div id="roomOpen" class="hidden">
+    <div class="timer" id="timer">15:00</div>
+    <p style="text-align:center;font-size:12px;color:#888">وقت التسليم - إذا انتهى يُرجع المبلغ</p>
+
+    <div class="checklist" id="sellerList">
+      <b style="font-size:12px;color:#00ff88">البائع: سلّم كل التالي (إجباري):</b>
+      <label class="check-item"><input type="checkbox"> كلمة السر الحالية</label>
+      <label class="check-item"><input type="checkbox"> الإيميل المرتبط + كلمة سره</label>
+      <label class="check-item"><input type="checkbox"> رقم الهاتف المرتبط</label>
+      <label class="check-item"><input type="checkbox"> كود الاسترداد / تاريخ الميلاد</label>
+      <label class="check-item"><input type="checkbox"> فك ربط فيسبوك / جوجل (إن وُجد)</label>
+    </div>
+
+    <p class="small">بيانات الحساب تُسلَّم بين الطرفين مباشرة (واتساب)؛ هذه الصفحة لا تحفظ أي بيانات حساب.</p>
+
+    <div class="checklist" id="buyerList" style="border-color:#00ff88">
+      <b style="font-size:12px;color:#00ff88">المشتري: بعد الاستلام نفّذ فوراً (إجباري):</b>
+      <label class="check-item"><input type="checkbox"> غيّرت كلمة السر</label>
+      <label class="check-item"><input type="checkbox"> غيّرت الإيميل لإيميلي</label>
+      <label class="check-item"><input type="checkbox"> غيّرت رقم الهاتف لرقمي</label>
+      <label class="check-item"><input type="checkbox"> ربطت الحساب بحسابي</label>
+      <label class="check-item"><input type="checkbox"> صوّرت الشاشة لكل شيء</label>
+    </div>
+
+    <div class="alert red">⚠️ الضمان يسقط إذا لم تُغيَّر البيانات خلال وقت التسليم.</div>
+    <button class="btn" id="completeBtn" disabled>استلمت وعدّلت كل شيء ✅ (فعّل الـ 10 نقاط)</button>
+  </div>
+
+  <!-- الضمان -->
+  <div id="guaranteeBox" class="hidden">
+    <div class="done">
+      <h4 style="color:#00ff88">🛡️ ضمان 24 ساعة بدأ - المبلغ محفوظ</h4>
+      <p class="small">المبلغ لا يزال عند الوسيط ولم يُحوَّل للبائع.</p>
+      <div class="timer" id="gTimer">24:00:00</div>
+      <input class="input" type="password" id="pinAction" inputmode="numeric" placeholder="رمز الأدمن">
+      <button class="btn2 danger" id="refundBtn">❌ مشكلة في الحساب - استرجاع للمشتري</button>
+      <button class="btn2" id="releaseBtn" disabled>✅ تحويل للبائع (يُفعَّل بعد 24 ساعة)</button>
+    </div>
+  </div>
+
+  <div id="finalBox" class="hidden done"><h4 id="finalText"></h4></div>
+  <p class="small" id="log" style="margin-top:8px"></p>
+</div>
+</div>
+
+<script>
+'use strict';
+// ====== إعدادات ======
+const COMMISSION = 1000;
+const DELIVERY_SECONDS = 15 * 60;
+const GUARANTEE_SECONDS = 24 * 3600;
+const BANK_INFO = '9036050 - عمار صلاح الدين اسماعيل السماني';
+const KEY = c => 'deal_' + c;
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US') + ' جنيه';
+const pad = n => String(n).padStart(2, '0');
+const clock = s => { const h = Math.floor(s/3600), m = Math.floor(s%3600/60); return (h ? pad(h)+':' : '') + pad(m) + ':' + pad(s%60); };
+
+let deal = null, tick = null;
+
+// ====== تخزين ======
+function save(){ try{ localStorage.setItem(KEY(deal.code), JSON.stringify(deal)); }catch(e){} }
+function load(code){ try{ return JSON.parse(localStorage.getItem(KEY(code))); }catch(e){ return null; } }
+async function hashPin(pin, salt){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + pin));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2,'0')).join('');
+}
+async function checkPin(pin){ return pin && deal && (await hashPin(pin, deal.code)) === deal.pinHash; }
+function genCode(){
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return Array.from(a, b => b.toString(16).padStart(2,'0')).join('');
+}
+function cleanPhone(p){ return String(p||'').replace(/\D/g,''); }
+function show(id, on){ $(id).classList.toggle('hidden', !on); }
+function logLine(t){ deal.log = (deal.log||[]); deal.log.push(new Date().toLocaleString('ar') + ' - ' + t); save(); renderLog(); }
+function renderLog(){ $('log').innerText = (deal.log||[]).join('\n'); $('log').style.whiteSpace = 'pre-line'; }
+
+// ====== واجهة الإنشاء ======
+$('sComm').innerText = fmt(COMMISSION);
+$('fComm').innerText = fmt(COMMISSION);
+$('amount').addEventListener('input', () => {
+  const a = parseInt($('amount').value) || 0;
+  $('sAmount').innerText = fmt(a);
+  $('sTotal').innerText = fmt(a + COMMISSION);
+});
+
+$('createBtn').addEventListener('click', async () => {
+  const amount = parseInt($('amount').value);
+  const seller = cleanPhone($('seller').value), buyer = cleanPhone($('buyer').value);
+  const pin = $('pin').value.trim();
+  if (!amount || amount < 1) return alert('اكتب مبلغاً صحيحاً');
+  if (seller.length < 8 || buyer.length < 8) return alert('اكتب رقمي واتساب صحيحين مع رمز الدولة');
+  if (seller === buyer) return alert('رقم البائع والمشتري لا يمكن أن يكونا نفس الرقم');
+  if (pin.length < 4) return alert('رمز الأدمن 4 أرقام على الأقل');
+  const code = genCode();
+  deal = {
+    code, amount, total: amount + COMMISSION, seller, buyer,
+    desc: $('desc').value.trim() || 'بدون وصف',
+    pinHash: await hashPin(pin, code),
+    status: 'waiting', createdAt: Date.now(), log: []
+  };
+  save();
+  location.hash = code;
+  render();
+});
+
+// ====== الرابط ======
+function dealUrl(){ return location.href.split('#')[0] + '#' + deal.code; }
+$('copyBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(dealUrl()); alert('تم النسخ ✅'); }
+  catch(e){ prompt('انسخ الرابط:', dealUrl()); }
+});
+function wa(phone){
+  const txt = `ضمان وسيط\n${deal.desc}\nالرابط: ${dealUrl()}\nالمبلغ المطلوب: ${fmt(deal.total)}`;
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(txt), '_blank');
+}
+$('waSeller').addEventListener('click', () => wa(deal.seller));
+$('waBuyer').addEventListener('click', () => wa(deal.buyer));
+$('openRoomBtn').addEventListener('click', () => { deal.view = 'room'; save(); render(); });
+
+// ====== الدفع ======
+$('confirmPayBtn').addEventListener('click', async () => {
+  if (!(await checkPin($('pinConfirm').value))) return alert('رمز الأدمن غير صحيح');
+  if (!$('proof').files[0] && !confirm('لم ترفع صورة إشعار. هل تأكدت من وصول المبلغ في حسابك؟')) return;
+  deal.status = 'paid'; deal.paidAt = Date.now();
+  logLine('تم تأكيد الدفع');
+  render();
+});
+
+// ====== التسليم ======
+function updateComplete(){
+  const all = sel => [...document.querySelectorAll(sel + ' input')].every(i => i.checked);
+  $('completeBtn').disabled = !(all('#sellerList') && all('#buyerList'));
+}
+document.querySelectorAll('#sellerList input, #buyerList input').forEach(i => i.addEventListener('change', updateComplete));
+$('completeBtn').addEventListener('click', () => {
+  deal.status = 'delivered'; deal.deliveredAt = Date.now();
+  logLine('تم التسليم وبدأ الضمان');
+  render();
+});
+
+// ====== الضمان ======
+$('refundBtn').addEventListener('click', async () => {
+  if (!(await checkPin($('pinAction').value))) return alert('رمز الأدمن غير صحيح');
+  if (!confirm('استرجاع المبلغ للمشتري؟ ستحتفظ بعمولة ' + fmt(COMMISSION) + ' حسب سياستك.')) return;
+  deal.status = 'refunded'; logLine('تم الاسترجاع للمشتري'); render();
+});
+$('releaseBtn').addEventListener('click', async () => {
+  if (!(await checkPin($('pinAction').value))) return alert('رمز الأدمن غير صحيح');
+  if (!confirm('تحويل ' + fmt(deal.amount) + ' للبائع؟')) return;
+  deal.status = 'released'; logLine('تم التحويل للبائع'); render();
+});
+
+// ====== العرض ======
+function setBars(n){ for (let i=1;i<=4;i++) $('bar'+i).classList.toggle('active', i<=n); }
+function render(){
+  clearInterval(tick);
+  const hasDeal = !!deal;
+  show('pageCreate', !hasDeal);
+  show('pageLink', hasDeal && deal.status === 'waiting' && deal.view !== 'room');
+  show('pageRoom', hasDeal && !(deal.status === 'waiting' && deal.view !== 'room'));
+  if (!hasDeal) return;
+
+  $('dealLink').innerText = dealUrl();
+  $('dealCode').innerText = 'كود: ' + deal.code;
+  $('fAmount').innerText = fmt(deal.amount);
+  $('fTotal').innerText = fmt(deal.total);
+  $('fTime').innerText = new Date(deal.createdAt).toLocaleString('ar');
+  $('rTotal').innerText = fmt(deal.total);
+  $('bankInfo').innerText = BANK_INFO;
+  $('rDesc').innerText = deal.desc;
+  renderLog();
+
+  const s = deal.status;
+  show('roomLocked', s === 'waiting');
+  show('roomOpen', s === 'paid');
+  show('guaranteeBox', s === 'delivered' || s === 'released');
+  show('finalBox', ['released','refunded','expired'].includes(s));
+  setBars(s === 'waiting' ? 1 : s === 'paid' ? 2 : s === 'delivered' ? 3 : s === 'released' ? 4 : 1);
+
+  if (s === 'released') { show('guaranteeBox', false); $('finalText').innerText = '🎉 اكتملت العملية - حُوِّل للبائع ' + fmt(deal.amount); }
+  if (s === 'refunded') $('finalText').innerText = '↩️ أُرجع المبلغ للمشتري';
+  if (s === 'expired') $('finalText').innerText = '⏰ انتهى وقت التسليم - يُرجع المبلغ للمشتري';
+
+  if (s === 'paid') {
+    const run = () => {
+      const left = DELIVERY_SECONDS - Math.floor((Date.now() - deal.paidAt) / 1000);
+      if (left <= 0) { deal.status = 'expired'; logLine('انتهى وقت التسليم'); return render(); }
+      $('timer').innerText = clock(left);
+      $('timer').classList.toggle('red', left < 120);
+    };
+    run(); tick = setInterval(run, 1000); updateComplete();
+  }
+  if (s === 'delivered') {
+    const run = () => {
+      const left = GUARANTEE_SECONDS - Math.floor((Date.now() - deal.deliveredAt) / 1000);
+      if (left <= 0) {
+        $('gTimer').innerText = 'انتهى الضمان';
+        $('releaseBtn').disabled = false;
+        $('releaseBtn').innerText = '✅ مرّت 24 ساعة - تحويل للبائع';
+        clearInterval(tick);
+      } else $('gTimer').innerText = clock(left);
+    };
+    run(); tick = setInterval(run, 1000);
+  }
+}
+
+// ====== بدء ======
+function boot(){
+  const code = location.hash.slice(1);
+  deal = code ? load(code) : null;
+  render();
+}
+window.addEventListener('hashchange', boot);
+boot();
+</script>
+</body>
+</html>c
